@@ -912,8 +912,11 @@ def _find_nearest_function_from_rows(
     """在按 start_line 排序的函数 dict 列表中，找到 hit_line 所属的函数。"""
     idx = bisect.bisect_right(start_lines, hit_line)
 
-    if idx > 0:
-        func = func_rows_sorted[idx - 1]
+    # The most recently started function may be a completed nested function.
+    # Search backwards for the innermost interval that actually contains the
+    # hit before considering a merely nearby function.
+    for i in range(idx - 1, -1, -1):
+        func = func_rows_sorted[i]
         if func["start_line"] <= hit_line <= func["end_line"]:
             return func
 
